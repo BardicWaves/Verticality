@@ -1,0 +1,57 @@
+name: Build Verticality mod
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out Verticality source
+        uses: actions/checkout@v4
+
+      - name: Check out private build dependencies
+        uses: actions/checkout@v4
+        with:
+          repository: BardicWaves/Verticality-BuildDeps
+          token: ${{ secrets.BUILDDEPS_TOKEN }}
+          path: build-deps
+
+      - name: Set up .NET 7
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 7.0.x
+
+      - name: Arrange Vintage Story assemblies
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/vintage-story/Lib" "$RUNNER_TEMP/vintage-story/Mods"
+
+          cp build-deps/Vintagestory.dll "$RUNNER_TEMP/vintage-story/"
+          cp build-deps/VintagestoryAPI.dll "$RUNNER_TEMP/vintage-story/"
+          cp build-deps/VintagestoryLib.dll "$RUNNER_TEMP/vintage-story/"
+
+          cp build-deps/0Harmony.dll "$RUNNER_TEMP/vintage-story/Lib/"
+          cp build-deps/protobuf-net.dll "$RUNNER_TEMP/vintage-story/Lib/"
+
+          cp build-deps/VSCreativeMod.dll "$RUNNER_TEMP/vintage-story/Mods/"
+          cp build-deps/VSEssentials.dll "$RUNNER_TEMP/vintage-story/Mods/"
+          cp build-deps/VSSurvivalMod.dll "$RUNNER_TEMP/vintage-story/Mods/"
+
+          echo "VINTAGE_STORY=$RUNNER_TEMP/vintage-story" >> "$GITHUB_ENV"
+
+      - name: Build and package
+        run: dotnet run --project CakeBuild/CakeBuild.csproj -- --target=Default
+
+      - name: Upload ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Verticality-build
+          path: Releases/*.zip
+          if-no-files-found: error
+          retention-days: 14
