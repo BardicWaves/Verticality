@@ -118,7 +118,9 @@ namespace Verticality.Moves.Crawl
                 if (IsCrawling)
                 {
                     entity.Properties.EyeHeight = baseProperties.EyeHeight - 1;
-                    entity.Properties.CollisionBoxSize.Y = baseProperties.CollisionBoxSize.Y - 1;
+                    // Vintage Story 1.23's EntityPlayer.canStandUp() raises the lower collision bound by 1 block.
+// Keep the crawl box above that lower bound so the standing-clearance query remains ordered.
+entity.Properties.CollisionBoxSize.Y = Math.Max(baseProperties.CollisionBoxSize.Y - 1f, 1.01f);
 
                     if (IsLocalPlayer()) GlobalConstants.BaseJumpForce = 0f; // this shouldn't be necessary, but the stat change doesn't fukken work for some reason >:[
 
