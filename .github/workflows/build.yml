@@ -21,10 +21,10 @@ jobs:
           token: ${{ secrets.BUILDDEPS_TOKEN }}
           path: build-deps
 
-      - name: Set up .NET 7
+      - name: Set up .NET 10
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 7.0.x
+          dotnet-version: 10.0.x
 
       - name: Arrange Vintage Story assemblies
         shell: bash
