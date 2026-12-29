@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -35,11 +35,8 @@ namespace Verticality.Moves.Climb
         public override void DoApply(float dt, Entity entity, EntityPos pos, EntityControls controls)
         {
             bool grabYLowered = false;
-            // Project world-space movement onto the horizontal tangent of the grabbed wall.
-// This works consistently for all four cardinal wall directions.
-Vec3d wallNormal = grab.grabPos.Face.Normald;
-double verticalInput = controls.WalkVector.X * -wallNormal.Z + controls.WalkVector.Z * wallNormal.X;
-            
+            Vec3d walkVectorRelativeToGrabFace = controls.WalkVector.RotatedCopy(grab.grabPos.Face.HorizontalAngleIndex * -GameMath.PIHALF);
+
             controls.IsClimbing = true;
 
             double relHeightEyes = grab.grabPos.FullPosition.Y - (pos.Y + entity.LocalEyePos.Y);
@@ -56,7 +53,8 @@ double verticalInput = controls.WalkVector.X * -wallNormal.Z + controls.WalkVect
                     climbEB.grab = prospectiveNewGrab;
                     grab = prospectiveNewGrab;
                     grabYLowered = true;
-                } else
+                }
+                else
                 {
                     pos.Y -= diffV;
                 }
@@ -74,7 +72,7 @@ double verticalInput = controls.WalkVector.X * -wallNormal.Z + controls.WalkVect
                     if (diffH > grabDistance) pos.Motion.Set(diffVec.Normalize().Scale(diffH - grabDistance).ToVec3f());
                 }
             }
-            pos.Motion.Y = -verticalInput * climbSpeed;
+            pos.Motion.Y = -walkVectorRelativeToGrabFace.X * climbSpeed;
         }
 
         public override void Initialize(JsonObject config, Entity entity)
