@@ -15,7 +15,7 @@ namespace Verticality
         public float chargedJumpChargeTime = 0.5f;
         public float chargedJumpAddForce = 1.9f;
 
-        public float crawlSpeedReduction = -0.8f;
+        public float crawlSpeedReduction = -0.5f;
     }
 
     public class VerticalityClientModConfig
