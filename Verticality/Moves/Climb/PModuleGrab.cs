@@ -35,7 +35,10 @@ namespace Verticality.Moves.Climb
         public override void DoApply(float dt, Entity entity, EntityPos pos, EntityControls controls)
         {
             bool grabYLowered = false;
-            Vec3d walkVectorRelativeToGrabFace = controls.WalkVector.RotatedCopy(grab.grabPos.Face.HorizontalAngleIndex * -GameMath.PIHALF);
+            // Project world-space movement onto the horizontal tangent of the grabbed wall.
+// This works consistently for all four cardinal wall directions.
+Vec3d wallNormal = grab.grabPos.Face.Normald;
+double verticalInput = controls.WalkVector.X * -wallNormal.Z + controls.WalkVector.Z * wallNormal.X;
             
             controls.IsClimbing = true;
 
@@ -71,7 +74,7 @@ namespace Verticality.Moves.Climb
                     if (diffH > grabDistance) pos.Motion.Set(diffVec.Normalize().Scale(diffH - grabDistance).ToVec3f());
                 }
             }
-            pos.Motion.Y = -walkVectorRelativeToGrabFace.X * climbSpeed;
+            pos.Motion.Y = -verticalInput * climbSpeed;
         }
 
         public override void Initialize(JsonObject config, Entity entity)
