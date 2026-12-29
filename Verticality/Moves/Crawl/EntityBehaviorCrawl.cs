@@ -1,4 +1,5 @@
 using System;
+using System;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
@@ -146,7 +147,7 @@ entity.Properties.CollisionBoxSize.Y = baseProperties.CollisionBoxSize.Y - 1f;
 
             if (IsCrawling)
             {
-                entity.Stats.Set("walkspeed", "crawlSpeed", VerticalityModSystem.Config.modConfig.crawlSpeedReduction, true);
+                entity.Stats.Set("walkspeed", "crawlSpeed", Math.Max(VerticalityModSystem.Config.modConfig.crawlSpeedReduction, -0.5f), true);
                 entity.Stats.Set("jumpHeightMul", "crawlJump", 0f, true);
 
                 if (((EntityPlayer)entity).Controls.TriesToMove)
