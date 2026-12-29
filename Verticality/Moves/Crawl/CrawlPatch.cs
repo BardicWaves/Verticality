@@ -3,20 +3,21 @@ using Vintagestory.API.Common;
 
 namespace Verticality.Moves.Crawl
 {
-    // Vintage Story 1.23's canStandUp() builds a standing-clearance collision
-    // query that is invalid for the intentionally short crawl collision box.
-    // While crawling, report that the player cannot stand up and skip that query.
+    // Avoid the invalid standing-clearance query while the short
+    // crawl collision box is still installed.
     [HarmonyPatch(typeof(EntityPlayer), "canStandUp")]
     public static class CrawlPatch
     {
         [HarmonyPrefix]
         public static bool CanStandUpPrefix(EntityPlayer __instance, ref bool __result)
         {
-            EntityBehaviorCrawl crawl = __instance.GetBehavior<EntityBehaviorCrawl>();
-            if (crawl == null || !crawl.IsCrawling) return true;
+            if (__instance.Properties.CollisionBoxSize.Y <= 1f)
+            {
+                __result = false;
+                return false;
+            }
 
-            __result = false;
-            return false;
+            return true;
         }
     }
 }
